@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="doc_title">Conector Google Calendar — Ruvic</title>
+  <link rel="stylesheet" href="assets/ruvic.css">
+</head>
+<body class="guide">
+  <main class="ruvic-container">
+
+    <nav class="ruvic-toc" aria-label="Índice">
+      <h2 data-i18n="toc_title">Contenido</h2>
+      <ol>
+        <li><a href="#que-es" data-i18n="toc.que_es">¿Qué es y para qué sirve?</a></li>
+        <li><a href="#prerrequisitos" data-i18n="toc.prerrequisitos">Prerrequisitos</a></li>
+        <li><a href="#configuracion-fabricante" data-i18n="toc.configuracion_fabricante">Configuración en el fabricante</a></li>
+        <li><a href="#permisos" data-i18n="toc.permisos">Permisos requeridos</a></li>
+        <li><a href="#configuracion-ruvic" data-i18n="toc.configuracion_ruvic">Configuración en Ruvic</a></li>
+        <li><a href="#verificacion" data-i18n="toc.verificacion">Verificación</a></li>
+        <li><a href="#solucion-problemas" data-i18n="toc.solucion_problemas">Solución de problemas</a></li>
+        <li><a href="#faq-seguridad" data-i18n="toc.faq_seguridad">Preguntas frecuentes y notas de seguridad</a></li>
+      </ol>
+    </nav>
+
+    <h1 data-i18n="guide_title">Google Calendar</h1>
+    <p class="guide-updated">{{ULTIMA_ACTUALIZACION}}</p>
+
+    <!-- ============ 1. QUÉ ES ============ -->
+    <section>
+      <h2 id="que-es" data-i18n="section.que_es">¿Qué es y para qué sirve?</h2>
+      <p data-i18n="que_es.body">El conector Google Calendar permite que el agente de Ruvic gestione los eventos de tu calendario: agendar reuniones, revisar tu agenda y cancelar citas. Una vez configurado, puedes pedirle al agente cosas como:</p>
+      <ul>
+        <li data-i18n="que_es.ej1">“Agéndame una reunión con el cliente mañana a las 3 pm e invítalo por correo.”</li>
+        <li data-i18n="que_es.ej2">“¿Qué tengo en la agenda esta semana?”</li>
+        <li data-i18n="que_es.ej3">“Cancela la reunión de seguimiento del viernes.”</li>
+      </ul>
+      <p data-i18n="que_es.ops">Operaciones soportadas:</p>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="table.operacion">Operación</th>
+            <th data-i18n="table.que_hace">Qué hace</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>calendar.create_event</code></td>
+            <td data-i18n="ops.create">Crea un evento (con horario o de día completo), con descripción, ubicación e invitados opcionales</td>
+          </tr>
+          <tr>
+            <td><code>calendar.list_events</code></td>
+            <td data-i18n="ops.list">Lista los eventos de un rango de fechas, con búsqueda por texto</td>
+          </tr>
+          <tr>
+            <td><code>calendar.cancel_event</code></td>
+            <td data-i18n="ops.cancel">Cancela un evento y notifica a los invitados</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout callout-info">
+        <span class="callout-title" data-i18n="que_es.callout.title">Alcance limitado a eventos</span>
+        <span data-i18n="que_es.callout.body">El conector solo gestiona eventos. No puede cambiar la configuración de tus calendarios, compartirlos, ni acceder al correo o los archivos de la cuenta.</span>
+      </div>
+    </section>
+
+    <!-- ============ 2. PRERREQUISITOS ============ -->
+    <section>
+      <h2 id="prerrequisitos" data-i18n="section.prerrequisitos">Prerrequisitos</h2>
+      <ul>
+        <li data-i18n="prer.cuenta">Una cuenta de Google (personal o de Google Workspace) con acceso al calendario que quieres gestionar.</li>
+        <li data-i18n="prer.modo">Para el modo recomendado (<strong>Autorizar con Google</strong>): nada más — la plataforma gestiona las credenciales.</li>
+        <li data-i18n="prer.propias">Para el modo con credenciales propias: acceso a <a href="https://console.cloud.google.com/">Google Cloud Console</a> para crear un proyecto y un cliente OAuth (o reutilizar el de otro conector de Google ya configurado).</li>
+      </ul>
+    </section>
+
+    <!-- ============ 3. CONFIGURACIÓN EN EL FABRICANTE ============ -->
+    <section>
+      <h2 id="configuracion-fabricante" data-i18n="section.configuracion_fabricante">Configuración en el fabricante</h2>
+      <p data-i18n="fab.intro">Solo necesaria para el modo <strong>credenciales propias</strong>. Si usas “Autorizar con Google”, salta a la sección 5. Si ya configuraste otro conector de Google (Gmail, Sheets, Drive, Docs) con esta cuenta, reutiliza el mismo proyecto y cliente OAuth: solo te falta el paso 2.</p>
+      <ol class="ruvic-steps">
+        <li>
+          <strong data-i18n="fab.p1.t">Crea (o reutiliza) un proyecto en Google Cloud Console.</strong>
+          <p data-i18n="fab.p1.b">Entra a <a href="https://console.cloud.google.com/">console.cloud.google.com</a> y selecciona o crea un proyecto.</p>
+        </li>
+        <li>
+          <strong data-i18n="fab.p2.t">Habilita la Google Calendar API.</strong>
+          <p data-i18n="fab.p2.b">En “APIs y servicios → Biblioteca”, busca <strong>Google Calendar API</strong> y pulsa <strong>Habilitar</strong>.</p>
+        </li>
+        <li>
+          <strong data-i18n="fab.p3.t">Configura la pantalla de consentimiento OAuth (si no existe ya).</strong>
+          <p data-i18n="fab.p3.b">Tipo “Externo”, agrega tu correo como usuario de prueba. Mientras la app esté en estado “Testing”, el refresh token puede expirar a los 7 días de inactividad; para uso continuo publica la app.</p>
+        </li>
+        <li>
+          <strong data-i18n="fab.p4.t">Crea (o reutiliza) el cliente OAuth.</strong>
+          <p data-i18n="fab.p4.b">En “Credenciales → Crear credenciales → ID de cliente de OAuth”: tipo <strong>Aplicación web</strong>, con la URI de redirección que muestra el formulario de Ruvic (<code>{WEB_URL}/api/v1/connectors/oauth/callback</code>). Copia el <strong>Client ID</strong> y el <strong>Client Secret</strong>.</p>
+          <div class="screenshot-placeholder" data-i18n="fab.p4.img">[ Captura: creación del cliente OAuth en Google Cloud Console — reemplazar por assets/img/calendar-oauth-client.png ]</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 4. PERMISOS ============ -->
+    <section>
+      <h2 id="permisos" data-i18n="section.permisos">Permisos requeridos</h2>
+      <p data-i18n="perm.intro">Principio de mínimo privilegio: el conector solicita un único scope de OAuth.</p>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="table.permiso">Permiso</th>
+            <th data-i18n="table.para_que">Para qué sirve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>calendar.events</code></td>
+            <td data-i18n="perm.events">Crear, listar y cancelar eventos de los calendarios accesibles por la cuenta que autoriza. No permite cambiar la configuración de los calendarios ni acceder a otros datos de la cuenta.</td>
+          </tr>
+          <tr>
+            <td><code>openid</code>, <code>email</code></td>
+            <td data-i18n="perm.openid">Identificar qué cuenta autorizó el acceso (se muestra en la tarjeta del conector).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 5. CONFIGURACIÓN EN RUVIC ============ -->
+    <section>
+      <h2 id="configuracion-ruvic" data-i18n="section.configuracion_ruvic">Configuración en Ruvic</h2>
+      <p data-i18n="ruvic.intro">Entra a <strong>Settings → Conectores</strong>, busca la tarjeta <strong>Google Calendar</strong> y pulsa <strong>Configurar</strong>. Elige uno de los 3 modos:</p>
+      <ol class="ruvic-steps">
+        <li>
+          <strong data-i18n="ruvic.m1.t">Autorizar con Google (recomendado).</strong>
+          <p data-i18n="ruvic.m1.b">Guarda la instancia y pulsa <strong>Autorizar</strong>. Se abre la pantalla de Google: inicia sesión, acepta el permiso de Calendar y listo — no necesitas crear nada en Google Cloud.</p>
+        </li>
+        <li>
+          <strong data-i18n="ruvic.m2.t">Usar credenciales propias.</strong>
+          <p data-i18n="ruvic.m2.b">Pega el Client ID y Client Secret de la sección 3, guarda, y pulsa <strong>Autorizar</strong> para completar el flujo con tu propio cliente OAuth.</p>
+        </li>
+        <li>
+          <strong data-i18n="ruvic.m3.t">Refresh token manual.</strong>
+          <p data-i18n="ruvic.m3.b">Para usuarios avanzados: pega Client ID, Client Secret y un refresh token obtenido con <code>get_refresh_token.py</code> (ver README del conector).</p>
+        </li>
+      </ol>
+      <div class="screenshot-placeholder" data-i18n="ruvic.img">[ Captura: formulario del conector Google Calendar en Settings → Conectores — reemplazar por assets/img/calendar-form.png ]</div>
+    </section>
+
+    <!-- ============ 6. VERIFICACIÓN ============ -->
+    <section>
+      <h2 id="verificacion" data-i18n="section.verificacion">Verificación</h2>
+      <ol class="ruvic-steps">
+        <li>
+          <strong data-i18n="ver.p1.t">Test de conexión exitoso.</strong>
+          <p data-i18n="ver.p1.b">El botón <em>Probar conexión</em> debe responder: <em>“Conexión exitosa: credenciales OAuth de Calendar válidas”</em>. La tarjeta del conector cambia a estado <strong>Configurado</strong>.</p>
+        </li>
+        <li>
+          <strong data-i18n="ver.p2.t">Automatización mínima de prueba.</strong>
+          <p data-i18n="ver.p2.b">Abre una conversación nueva con el agente y pídele: <em>“Crea un evento de prueba en mi calendario mañana a las 10 am y luego dime qué tengo agendado esa mañana.”</em> El agente debe crear el evento (visible en calendar.google.com) y listarlo. Después pídele que lo cancele.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 7. SOLUCIÓN DE PROBLEMAS ============ -->
+    <section>
+      <h2 id="solucion-problemas" data-i18n="section.solucion_problemas">Solución de problemas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="table.sintoma">Mensaje / síntoma</th>
+            <th data-i18n="table.causa">Causa probable y solución</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-i18n="prob.s1">“No se pudo autenticar: el refresh token puede estar revocado…”</td>
+            <td data-i18n="prob.c1">El token fue revocado, expiró (app en “Testing” + 7 días sin uso), o el Client ID/Secret no corresponden al cliente con el que se generó. Vuelve a pulsar Autorizar en el formulario.</td>
+          </tr>
+          <tr>
+            <td data-i18n="prob.s2">“La Google Calendar API no está habilitada en el proyecto…”</td>
+            <td data-i18n="prob.c2">Falta el paso 2 de la sección 3. El propio mensaje incluye el enlace de activación; habilítala y espera 1-2 minutos.</td>
+          </tr>
+          <tr>
+            <td data-i18n="prob.s3">“Error 403: access_denied” al autorizar</td>
+            <td data-i18n="prob.c3">Tu correo no está en “Usuarios de prueba” de la pantalla de consentimiento (app en Testing). Agrégalo en Google Cloud Console y reintenta.</td>
+          </tr>
+          <tr>
+            <td data-i18n="prob.s4">“El evento o calendario solicitado no existe…”</td>
+            <td data-i18n="prob.c4">El event_id es incorrecto o el evento ya fue eliminado. Lista los eventos de nuevo para obtener el id vigente.</td>
+          </tr>
+          <tr>
+            <td data-i18n="prob.s5">Los invitados no reciben la invitación</td>
+            <td data-i18n="prob.c5">Verifica que los correos estén bien escritos y revisa la carpeta de spam del invitado. El conector envía las notificaciones con la opción “enviar a todos”.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ 8. FAQ Y SEGURIDAD ============ -->
+    <section>
+      <h2 id="faq-seguridad" data-i18n="section.faq_seguridad">Preguntas frecuentes y notas de seguridad</h2>
+
+      <h3 data-i18n="faq.q1">¿El agente puede leer mi correo o mis archivos?</h3>
+      <p data-i18n="faq.a1">No. El scope autorizado (<code>calendar.events</code>) solo da acceso a los eventos del calendario. Correo, Drive y demás datos de la cuenta quedan fuera del alcance del conector.</p>
+
+      <h3 data-i18n="faq.q2">¿Dónde queda guardado el refresh token?</h3>
+      <p data-i18n="faq.a2">Como secreto en el almacén de credenciales de la plataforma, asociado a tu usuario. La interfaz nunca vuelve a mostrarlo; solo indica “definida”.</p>
+
+      <h3 data-i18n="faq.q3">¿Cómo revoco el acceso?</h3>
+      <p data-i18n="faq.a3">De inmediato y sin tocar Ruvic: entra a <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> y retira el acceso de la aplicación. El conector dejará de funcionar en la siguiente operación.</p>
+
+      <h3 data-i18n="faq.q4">¿Expiran las credenciales?</h3>
+      <p data-i18n="faq.a4">El refresh token no expira por sí solo con la app OAuth publicada. Con la app en estado “Testing” (modo credenciales propias), Google lo invalida a los 7 días de inactividad — vuelve a autorizar cuando pase.</p>
+
+      <div class="callout callout-warning">
+        <span class="callout-title" data-i18n="faq.bp.title">Buenas prácticas</span>
+        <span data-i18n="faq.bp.body">Autoriza con una cuenta que solo tenga acceso a los calendarios que el agente necesita; revisa periódicamente los accesos concedidos en tu cuenta de Google; y revoca el acceso si dejas de usar el conector.</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      es: {
+        doc_title: "Conector Google Calendar — Ruvic",
+        toc_title: "Contenido",
+        "toc.que_es": "¿Qué es y para qué sirve?",
+        "toc.prerrequisitos": "Prerrequisitos",
+        "toc.configuracion_fabricante": "Configuración en el fabricante",
+        "toc.permisos": "Permisos requeridos",
+        "toc.configuracion_ruvic": "Configuración en Ruvic",
+        "toc.verificacion": "Verificación",
+        "toc.solucion_problemas": "Solución de problemas",
+        "toc.faq_seguridad": "Preguntas frecuentes y notas de seguridad",
+        guide_title: "Google Calendar",
+        "section.que_es": "¿Qué es y para qué sirve?",
+        "que_es.body": "El conector Google Calendar permite que el agente de Ruvic gestione los eventos de tu calendario: agendar reuniones, revisar tu agenda y cancelar citas. Una vez configurado, puedes pedirle al agente cosas como:",
+        "que_es.ej1": "“Agéndame una reunión con el cliente mañana a las 3 pm e invítalo por correo.”",
+        "que_es.ej2": "“¿Qué tengo en la agenda esta semana?”",
+        "que_es.ej3": "“Cancela la reunión de seguimiento del viernes.”",
+        "que_es.ops": "Operaciones soportadas:",
+        "table.operacion": "Operación",
+        "table.que_hace": "Qué hace",
+        "ops.create": "Crea un evento (con horario o de día completo), con descripción, ubicación e invitados opcionales",
+        "ops.list": "Lista los eventos de un rango de fechas, con búsqueda por texto",
+        "ops.cancel": "Cancela un evento y notifica a los invitados",
+        "que_es.callout.title": "Alcance limitado a eventos",
+        "que_es.callout.body": "El conector solo gestiona eventos. No puede cambiar la configuración de tus calendarios, compartirlos, ni acceder al correo o los archivos de la cuenta.",
+        "section.prerrequisitos": "Prerrequisitos",
+        "prer.cuenta": "Una cuenta de Google (personal o de Google Workspace) con acceso al calendario que quieres gestionar.",
+        "prer.modo": "Para el modo recomendado (Autorizar con Google): nada más — la plataforma gestiona las credenciales.",
+        "prer.propias": "Para el modo con credenciales propias: acceso a Google Cloud Console para crear un proyecto y un cliente OAuth (o reutilizar el de otro conector de Google ya configurado).",
+        "section.configuracion_fabricante": "Configuración en el fabricante",
+        "fab.intro": "Solo necesaria para el modo credenciales propias. Si usas “Autorizar con Google”, salta a la sección 5. Si ya configuraste otro conector de Google (Gmail, Sheets, Drive, Docs) con esta cuenta, reutiliza el mismo proyecto y cliente OAuth: solo te falta el paso 2.",
+        "fab.p1.t": "Crea (o reutiliza) un proyecto en Google Cloud Console.",
+        "fab.p1.b": "Entra a console.cloud.google.com y selecciona o crea un proyecto.",
+        "fab.p2.t": "Habilita la Google Calendar API.",
+        "fab.p2.b": "En “APIs y servicios → Biblioteca”, busca Google Calendar API y pulsa Habilitar.",
+        "fab.p3.t": "Configura la pantalla de consentimiento OAuth (si no existe ya).",
+        "fab.p3.b": "Tipo “Externo”, agrega tu correo como usuario de prueba. Mientras la app esté en estado “Testing”, el refresh token puede expirar a los 7 días de inactividad; para uso continuo publica la app.",
+        "fab.p4.t": "Crea (o reutiliza) el cliente OAuth.",
+        "fab.p4.b": "En “Credenciales → Crear credenciales → ID de cliente de OAuth”: tipo Aplicación web, con la URI de redirección que muestra el formulario de Ruvic ({WEB_URL}/api/v1/connectors/oauth/callback). Copia el Client ID y el Client Secret.",
+        "fab.p4.img": "[ Captura: creación del cliente OAuth en Google Cloud Console — reemplazar por assets/img/calendar-oauth-client.png ]",
+        "section.permisos": "Permisos requeridos",
+        "perm.intro": "Principio de mínimo privilegio: el conector solicita un único scope de OAuth.",
+        "table.permiso": "Permiso",
+        "table.para_que": "Para qué sirve",
+        "perm.events": "Crear, listar y cancelar eventos de los calendarios accesibles por la cuenta que autoriza. No permite cambiar la configuración de los calendarios ni acceder a otros datos de la cuenta.",
+        "perm.openid": "Identificar qué cuenta autorizó el acceso (se muestra en la tarjeta del conector).",
+        "section.configuracion_ruvic": "Configuración en Ruvic",
+        "ruvic.intro": "Entra a Settings → Conectores, busca la tarjeta Google Calendar y pulsa Configurar. Elige uno de los 3 modos:",
+        "ruvic.m1.t": "Autorizar con Google (recomendado).",
+        "ruvic.m1.b": "Guarda la instancia y pulsa Autorizar. Se abre la pantalla de Google: inicia sesión, acepta el permiso de Calendar y listo — no necesitas crear nada en Google Cloud.",
+        "ruvic.m2.t": "Usar credenciales propias.",
+        "ruvic.m2.b": "Pega el Client ID y Client Secret de la sección 3, guarda, y pulsa Autorizar para completar el flujo con tu propio cliente OAuth.",
+        "ruvic.m3.t": "Refresh token manual.",
+        "ruvic.m3.b": "Para usuarios avanzados: pega Client ID, Client Secret y un refresh token obtenido con get_refresh_token.py (ver README del conector).",
+        "ruvic.img": "[ Captura: formulario del conector Google Calendar en Settings → Conectores — reemplazar por assets/img/calendar-form.png ]",
+        "section.verificacion": "Verificación",
+        "ver.p1.t": "Test de conexión exitoso.",
+        "ver.p1.b": "El botón Probar conexión debe responder: “Conexión exitosa: credenciales OAuth de Calendar válidas”. La tarjeta del conector cambia a estado Configurado.",
+        "ver.p2.t": "Automatización mínima de prueba.",
+        "ver.p2.b": "Abre una conversación nueva con el agente y pídele: “Crea un evento de prueba en mi calendario mañana a las 10 am y luego dime qué tengo agendado esa mañana.” El agente debe crear el evento (visible en calendar.google.com) y listarlo. Después pídele que lo cancele.",
+        "section.solucion_problemas": "Solución de problemas",
+        "table.sintoma": "Mensaje / síntoma",
+        "table.causa": "Causa probable y solución",
+        "prob.s1": "“No se pudo autenticar: el refresh token puede estar revocado…”",
+        "prob.c1": "El token fue revocado, expiró (app en “Testing” + 7 días sin uso), o el Client ID/Secret no corresponden al cliente con el que se generó. Vuelve a pulsar Autorizar en el formulario.",
+        "prob.s2": "“La Google Calendar API no está habilitada en el proyecto…”",
+        "prob.c2": "Falta el paso 2 de la sección 3. El propio mensaje incluye el enlace de activación; habilítala y espera 1-2 minutos.",
+        "prob.s3": "“Error 403: access_denied” al autorizar",
+        "prob.c3": "Tu correo no está en “Usuarios de prueba” de la pantalla de consentimiento (app en Testing). Agrégalo en Google Cloud Console y reintenta.",
+        "prob.s4": "“El evento o calendario solicitado no existe…”",
+        "prob.c4": "El event_id es incorrecto o el evento ya fue eliminado. Lista los eventos de nuevo para obtener el id vigente.",
+        "prob.s5": "Los invitados no reciben la invitación",
+        "prob.c5": "Verifica que los correos estén bien escritos y revisa la carpeta de spam del invitado. El conector envía las notificaciones con la opción “enviar a todos”.",
+        "section.faq_seguridad": "Preguntas frecuentes y notas de seguridad",
+        "faq.q1": "¿El agente puede leer mi correo o mis archivos?",
+        "faq.a1": "No. El scope autorizado (calendar.events) solo da acceso a los eventos del calendario. Correo, Drive y demás datos de la cuenta quedan fuera del alcance del conector.",
+        "faq.q2": "¿Dónde queda guardado el refresh token?",
+        "faq.a2": "Como secreto en el almacén de credenciales de la plataforma, asociado a tu usuario. La interfaz nunca vuelve a mostrarlo; solo indica “definida”.",
+        "faq.q3": "¿Cómo revoco el acceso?",
+        "faq.a3": "De inmediato y sin tocar Ruvic: entra a myaccount.google.com/permissions y retira el acceso de la aplicación. El conector dejará de funcionar en la siguiente operación.",
+        "faq.q4": "¿Expiran las credenciales?",
+        "faq.a4": "El refresh token no expira por sí solo con la app OAuth publicada. Con la app en estado “Testing” (modo credenciales propias), Google lo invalida a los 7 días de inactividad — vuelve a autorizar cuando pase.",
+        "faq.bp.title": "Buenas prácticas",
+        "faq.bp.body": "Autoriza con una cuenta que solo tenga acceso a los calendarios que el agente necesita; revisa periódicamente los accesos concedidos en tu cuenta de Google; y revoca el acceso si dejas de usar el conector.",
+      },
+      en: {
+        doc_title: "Google Calendar Connector — Ruvic",
+        toc_title: "Contents",
+        "toc.que_es": "What it is and what it’s for",
+        "toc.prerrequisitos": "Prerequisites",
+        "toc.configuracion_fabricante": "Vendor / provider setup",
+        "toc.permisos": "Required permissions",
+        "toc.configuracion_ruvic": "Configuration in Ruvic",
+        "toc.verificacion": "Verification",
+        "toc.solucion_problemas": "Troubleshooting",
+        "toc.faq_seguridad": "FAQ and security notes",
+        guide_title: "Google Calendar",
+        "section.que_es": "What it is and what it’s for",
+        "que_es.body": "The Google Calendar connector lets the Ruvic agent manage your calendar events: schedule meetings, review your agenda and cancel appointments. Once configured, you can ask the agent things like:",
+        "que_es.ej1": "“Schedule a meeting with the client tomorrow at 3 pm and invite them by email.”",
+        "que_es.ej2": "“What's on my agenda this week?”",
+        "que_es.ej3": "“Cancel Friday's follow-up meeting.”",
+        "que_es.ops": "Supported operations:",
+        "table.operacion": "Operation",
+        "table.que_hace": "What it does",
+        "ops.create": "Creates an event (timed or all-day), with optional description, location and attendees",
+        "ops.list": "Lists the events in a date range, with free-text search",
+        "ops.cancel": "Cancels an event and notifies the attendees",
+        "que_es.callout.title": "Scope limited to events",
+        "que_es.callout.body": "The connector only manages events. It cannot change your calendars' settings, share them, or access the account's email or files.",
+        "section.prerrequisitos": "Prerequisites",
+        "prer.cuenta": "A Google account (personal or Google Workspace) with access to the calendar you want to manage.",
+        "prer.modo": "For the recommended mode (Authorize with Google): nothing else — the platform manages the credentials.",
+        "prer.propias": "For the own-credentials mode: access to Google Cloud Console to create a project and an OAuth client (or reuse the one from another Google connector you already configured).",
+        "section.configuracion_fabricante": "Vendor / provider setup",
+        "fab.intro": "Only needed for the own-credentials mode. If you use “Authorize with Google”, skip to section 5. If you already configured another Google connector (Gmail, Sheets, Drive, Docs) with this account, reuse the same project and OAuth client: you only need step 2.",
+        "fab.p1.t": "Create (or reuse) a project in Google Cloud Console.",
+        "fab.p1.b": "Go to console.cloud.google.com and select or create a project.",
+        "fab.p2.t": "Enable the Google Calendar API.",
+        "fab.p2.b": "In “APIs & Services → Library”, search for Google Calendar API and click Enable.",
+        "fab.p3.t": "Configure the OAuth consent screen (if it doesn't exist yet).",
+        "fab.p3.b": "Type “External”, add your email as a test user. While the app is in “Testing” status, the refresh token may expire after 7 days of inactivity; publish the app for continuous use.",
+        "fab.p4.t": "Create (or reuse) the OAuth client.",
+        "fab.p4.b": "In “Credentials → Create credentials → OAuth client ID”: type Web application, with the redirect URI shown by the Ruvic form ({WEB_URL}/api/v1/connectors/oauth/callback). Copy the Client ID and Client Secret.",
+        "fab.p4.img": "[ Screenshot: OAuth client creation in Google Cloud Console — replace with assets/img/calendar-oauth-client.png ]",
+        "section.permisos": "Required permissions",
+        "perm.intro": "Least-privilege principle: the connector requests a single OAuth scope.",
+        "table.permiso": "Permission",
+        "table.para_que": "Why it's needed",
+        "perm.events": "Create, list and cancel events on the calendars accessible to the authorizing account. It cannot change calendar settings or access any other account data.",
+        "perm.openid": "Identify which account authorized the access (shown on the connector card).",
+        "section.configuracion_ruvic": "Configuration in Ruvic",
+        "ruvic.intro": "Go to Settings → Connectors, find the Google Calendar card and click Configure. Choose one of the 3 modes:",
+        "ruvic.m1.t": "Authorize with Google (recommended).",
+        "ruvic.m1.b": "Save the instance and click Authorize. Google's screen opens: sign in, accept the Calendar permission and you're done — no Google Cloud setup needed.",
+        "ruvic.m2.t": "Use your own credentials.",
+        "ruvic.m2.b": "Paste the Client ID and Client Secret from section 3, save, and click Authorize to complete the flow with your own OAuth client.",
+        "ruvic.m3.t": "Manual refresh token.",
+        "ruvic.m3.b": "For advanced users: paste Client ID, Client Secret and a refresh token obtained with get_refresh_token.py (see the connector README).",
+        "ruvic.img": "[ Screenshot: Google Calendar connector form in Settings → Connectors — replace with assets/img/calendar-form.png ]",
+        "section.verificacion": "Verification",
+        "ver.p1.t": "Successful connection test.",
+        "ver.p1.b": "The Test connection button should return: “Successful connection: valid Calendar OAuth credentials”. The connector card switches to Configured.",
+        "ver.p2.t": "Minimal test automation.",
+        "ver.p2.b": "Open a new conversation with the agent and ask: “Create a test event on my calendar tomorrow at 10 am, then tell me what I have scheduled that morning.” The agent should create the event (visible at calendar.google.com) and list it. Then ask it to cancel it.",
+        "section.solucion_problemas": "Troubleshooting",
+        "table.sintoma": "Message / symptom",
+        "table.causa": "Likely cause and fix",
+        "prob.s1": "“Could not authenticate: the refresh token may be revoked…”",
+        "prob.c1": "The token was revoked, expired (app in “Testing” + 7 days unused), or the Client ID/Secret don't match the client it was generated with. Click Authorize again in the form.",
+        "prob.s2": "“The Google Calendar API is not enabled in the project…”",
+        "prob.c2": "Step 2 of section 3 is missing. The message itself includes the activation link; enable it and wait 1-2 minutes.",
+        "prob.s3": "“Error 403: access_denied” when authorizing",
+        "prob.c3": "Your email is not in the consent screen's “Test users” (app in Testing). Add it in Google Cloud Console and retry.",
+        "prob.s4": "“The requested event or calendar does not exist…”",
+        "prob.c4": "The event_id is wrong or the event was already deleted. List the events again to get the current id.",
+        "prob.s5": "Attendees don't receive the invitation",
+        "prob.c5": "Check the email addresses and the attendee's spam folder. The connector sends notifications with the “send to all” option.",
+        "section.faq_seguridad": "FAQ and security notes",
+        "faq.q1": "Can the agent read my email or my files?",
+        "faq.a1": "No. The authorized scope (calendar.events) only grants access to calendar events. Email, Drive and other account data are out of the connector's reach.",
+        "faq.q2": "Where is the refresh token stored?",
+        "faq.a2": "As a secret in the platform's credential store, tied to your user. The UI never displays it again; it only shows “set”.",
+        "faq.q3": "How do I revoke access?",
+        "faq.a3": "Immediately and without touching Ruvic: go to myaccount.google.com/permissions and remove the application's access. The connector stops working on the next operation.",
+        "faq.q4": "Do the credentials expire?",
+        "faq.a4": "The refresh token does not expire on its own with a published OAuth app. With the app in “Testing” status (own-credentials mode), Google invalidates it after 7 days of inactivity — re-authorize when that happens.",
+        "faq.bp.title": "Best practices",
+        "faq.bp.body": "Authorize with an account that only has access to the calendars the agent needs; periodically review the granted accesses in your Google account; and revoke access if you stop using the connector.",
+      },
+    };
+    /* El portal aplica el idioma del usuario (localStorage ruvic-docs-lang)
+       y actualiza [data-i18n], [data-i18n-placeholder] y [data-i18n-alt]. */
+  </script>
+</body>
+</html>
